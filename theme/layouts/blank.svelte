@@ -15,7 +15,7 @@
 <style>
 	.blank-root {
 		min-height: 100vh;
-		color: var(--color-text);
-		background: var(--color-bg);
+		color: var(--color-fg);
+		background: var(--color-surface);
 	}
 </style>

@@ -16,8 +16,8 @@
 <style>
 	.callout {
 		padding: 0.75rem 1rem;
-		border-left: 3px solid var(--color-primary);
-		background: var(--color-bg-secondary, rgba(0, 0, 0, 0.03));
+		border-left: 3px solid var(--color-accent);
+		background: var(--color-surface-muted, rgba(0, 0, 0, 0.03));
 	}
 	p {
 		margin: 0.25rem 0 0;

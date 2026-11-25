@@ -51,12 +51,14 @@ scripts/
 pnpm dev          # 起完整站点(5180) + 主题热同步
 pnpm test         # vitest（契约自检）
 pnpm check        # svelte-check 类型门禁——唯一裁判
+pnpm host:update  # 同步最新框架并重建宿主依赖与生成物
 pnpm package      # dist/<name>-<version>.zip + SHA-256
 ```
 
 宿主版本控制：默认 clone `master`；`SVELTECMS_REF=<分支/标签>` 锁版本；
-`SVELTECMS_HOST_PULL=1 pnpm ensure` 刷新到上游最新（默认锁 clone 时 commit，
-行为可复现）；`SVELTECMS_REPO=<git URL>` 换框架源。
+`pnpm host:update` 同步上游最新框架，重装依赖并按新源码重建迁移与生成物；
+`SVELTECMS_REPO=<git URL>` 换框架源。宿主装配后默认锁定在最近一次
+clone/update 的 commit，行为可复现。
 
 ## 语法提示（IDE 零配置可用）
 
@@ -64,12 +66,15 @@ pnpm package      # dist/<name>-<version>.zip + SHA-256
 
 | 机制 | 文件 | 作用 |
 | --- | --- | --- |
-| 宿主类型层 | `tsconfig.json`（extends `.sveltecms/.svelte-kit/tsconfig.json` + include 宿主 `app.d.ts`） | `ThemeConfig` / `TemplateLoaderContext` / `TemplateCMSAPI` 全类型可跳读 |
+| 宿主类型层 | `tsconfig.json`（extends 宿主 `$app/tsconfig`，显式引入 `$app/types` 与宿主 `app.d.ts`） | `ThemeConfig` / `TemplateLoaderContext` / `TemplateCMSAPI` 全类型可跳读 |
 | Svelte 语言服务 | `svelte.config.js`（runes: true + vitePreprocess） | `.svelte` 里 `$state/$derived/$props` 正确解析，按 Svelte 5 写 |
 | loader↔组件绑定 | `theme.config.ts` 里逐条 `ThemeTemplateDeclaration<XxxData>` | 组件声明了 loader 不提供的必填 prop 时**编译即错** |
 | TS 版本对齐 | 本仓 `typescript`（`pnpm check` 同版本） | 提示与门禁同源 |
 
-**主题直接 `import type … from '$lib/cms/types/theme'`**，不需要额外的类型出口
+导入统一走 `#lib/...`（SvelteKit 3 已移除 `$lib`），TS 模块带 `.ts` 后缀、
+组件带 `.svelte`。
+
+**主题直接 `import type … from '#lib/cms/types/theme.ts'`**，不需要额外的类型出口
 包——主题源码会被同步进宿主的 `data/themes/<name>/`，本就在宿主项目根内，别名
 天然可解析。代价：脱离 `.sveltecms/` 宿主检出时本仓无法单独 typecheck，
 `pnpm check` 已前置 `ensure` 自动兜住。
@@ -169,7 +174,7 @@ export { default } from 'sveltecms-theme-<name>';
 
 - **改了主题不生效** → 确认宿主 dev 在跑且 `.sveltecms/data/themes/<name>/` 有
   你的运行副本（`pnpm ensure` 手动同步一次）；改 `config.name` 后需重启 dev
-- **`pnpm check` 报 `$lib` 解析失败** → `pnpm ensure` 重装配（宿主缺生成层）
+- **`pnpm check` 报 `#lib` 解析失败** → `pnpm ensure` 重装配（宿主缺生成层）
 - **主题列表看不到新主题** → 需重启 dev / 重新构建（编译期 glob 快照）
 - **想参考完整实战** → 宿主仓内置的 `data/themes/default`（Linux.do 风格，
   全部扩展点都在真实需求里打磨过）

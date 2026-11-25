@@ -1,4 +1,4 @@
-import type { CMSRecord, PageResult, TemplateLoaderFn } from '$lib/cms/types/theme';
+import type { CMSRecord, PageResult, TemplateLoaderFn } from '#lib/cms/types/theme.ts';
 import { getPageParams, pickFlatCollection } from './loader-utils';
 
 /** 首页模板的 props 契约：loader 返回值即组件入参 */

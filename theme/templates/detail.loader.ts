@@ -1,5 +1,5 @@
-import type { CMSRecord, TemplateLoaderFn } from '$lib/cms/types/theme';
-import { NotFoundError } from '$lib/common/errors';
+import type { CMSRecord, TemplateLoaderFn } from '#lib/cms/types/theme.ts';
+import { NotFoundError } from '#lib/common/errors.ts';
 
 /** 详情页模板的 props 契约 */
 export interface DetailData {

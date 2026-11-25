@@ -1,4 +1,4 @@
-import type { ThemeConfig, ThemeTemplateDeclaration } from '$lib/cms/types/theme';
+import type { ThemeConfig, ThemeTemplateDeclaration } from '#lib/cms/types/theme.ts';
 import DefaultLayout from './layouts/default.svelte';
 import BlankLayout from './layouts/blank.svelte';
 import HomeTemplate from './templates/home.svelte';
@@ -85,7 +85,7 @@ export default {
 					type: 'color',
 					label: '主色调',
 					default: '#4f6ef7',
-					cssVar: '--color-primary'
+					cssVar: '--color-accent'
 				},
 				{ key: 'contentWidth', type: 'number', label: '正文宽度(px)', default: 46 }
 			]

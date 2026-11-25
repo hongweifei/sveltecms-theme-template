@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { CMSRecord, PageResult } from '$lib/cms/types/theme';
+	import type { CMSRecord, PageResult } from '#lib/cms/types/theme.ts';
 
 	let {
 		records = [],
@@ -65,7 +65,7 @@
 	}
 	.list li {
 		padding: 0.6rem 0;
-		border-bottom: 1px solid var(--color-border);
+		border-bottom: 1px solid var(--color-line);
 	}
 	.pager {
 		display: flex;

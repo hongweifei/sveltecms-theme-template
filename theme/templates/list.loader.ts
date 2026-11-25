@@ -1,5 +1,5 @@
-import type { CMSRecord, PageResult, TemplateLoaderFn } from '$lib/cms/types/theme';
-import { NotFoundError } from '$lib/common/errors';
+import type { CMSRecord, PageResult, TemplateLoaderFn } from '#lib/cms/types/theme.ts';
+import { NotFoundError } from '#lib/common/errors.ts';
 import { getPageParams } from './loader-utils';
 
 /** 列表页模板的 props 契约 */

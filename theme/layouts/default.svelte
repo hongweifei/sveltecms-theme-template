@@ -6,8 +6,8 @@
 	 * 忘挂点不会有报错，组件会被静默吞掉（装完评论插件发现页面没变化就是这种）。
 	 */
 	import type { Snippet } from 'svelte';
-	import ThemePluginSlot from '$lib/cms/components/slots/ThemePluginSlot.svelte';
-	import type { ThemeSlotDescriptor } from '$lib/cms/types/theme';
+	import ThemePluginSlot from '#lib/cms/components/slots/ThemePluginSlot.svelte';
+	import type { ThemeSlotDescriptor } from '#lib/cms/types/theme.ts';
 
 	let {
 		children,
@@ -69,15 +69,15 @@
 		min-height: 100vh;
 		display: flex;
 		flex-direction: column;
-		color: var(--color-text);
-		background: var(--color-bg);
+		color: var(--color-fg);
+		background: var(--color-surface);
 	}
 	.site-head {
 		display: flex;
 		align-items: center;
 		gap: 1.5rem;
 		padding: 0.75rem 1rem;
-		border-bottom: 1px solid var(--color-border);
+		border-bottom: 1px solid var(--color-line);
 	}
 	.brand {
 		font-weight: 600;
@@ -90,7 +90,7 @@
 		font-size: 0.9rem;
 	}
 	.nav a {
-		color: var(--color-text-secondary);
+		color: var(--color-fg-muted);
 		text-decoration: none;
 	}
 	.site-main {
@@ -104,7 +104,7 @@
 		display: flex;
 		justify-content: space-between;
 		padding: 1rem;
-		border-top: 1px solid var(--color-border);
+		border-top: 1px solid var(--color-line);
 		font-size: 0.85rem;
 	}
 	.muted {

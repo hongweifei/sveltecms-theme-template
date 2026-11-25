@@ -1,4 +1,4 @@
-import type { ThemeCustomizerConfig } from '$lib/cms/types/theme';
+import type { ThemeCustomizerConfig } from '#lib/cms/types/theme.ts';
 
 /**
  * 定制器：把 settings 字段分面板暴露给站长实时预览。

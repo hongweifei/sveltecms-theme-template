@@ -1,4 +1,4 @@
-import type { ThemeBlockDeclaration } from '$lib/cms/types/theme';
+import type { ThemeBlockDeclaration } from '#lib/cms/types/theme.ts';
 import Callout from './callout.svelte';
 
 /**

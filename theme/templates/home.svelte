@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { CMSRecord } from '$lib/cms/types/theme';
+	import type { CMSRecord } from '#lib/cms/types/theme.ts';
 
 	let {
 		featured = [],
@@ -53,7 +53,7 @@
 	}
 	.list li {
 		padding: 0.5rem 0;
-		border-bottom: 1px solid var(--color-border);
+		border-bottom: 1px solid var(--color-line);
 	}
 	.empty {
 		padding: 3rem 0;

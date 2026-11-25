@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { CMSRecord } from '$lib/cms/types/theme';
+	import type { CMSRecord } from '#lib/cms/types/theme.ts';
 
 	let {
 		record,
@@ -10,7 +10,7 @@
 	} = $props();
 
 	// richtext/markdown 字段宿主已渲染或原样存串；模板示例直接输出纯文本，
-	// 真要渲染 HTML 请用 $lib/common/components/render/RichTextRenderer.svelte
+	// 真要渲染 HTML 请用 #lib/common/components/render/RichTextRenderer.svelte
 	const body = $derived(String(record?.content ?? record?.body ?? ''));
 </script>
 

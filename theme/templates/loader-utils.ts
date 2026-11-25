@@ -1,4 +1,4 @@
-import type { TemplateLoaderContext } from '$lib/cms/types/theme';
+import type { TemplateLoaderContext } from '#lib/cms/types/theme.ts';
 
 /** 分页参数：转发 URL 的 page/limit，非法值回退默认（不要把异常当 0 页渲染） */
 export function getPageParams(ctx: TemplateLoaderContext, defaultPerPage = 10) {
