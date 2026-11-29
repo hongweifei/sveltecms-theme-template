@@ -34,6 +34,14 @@ describe('主题契约自检', () => {
 		expect(types).toContain('404');
 	});
 
+	it('每个模板都声明主题内唯一的 id（集合 pages.frontend 靠它绑定）', () => {
+		const ids = config.templates.map((t) => t.id);
+		for (const [index, id] of ids.entries()) {
+			expect(id, `模板 ${config.templates[index].type} 缺少 id`).toBeTruthy();
+		}
+		expect(new Set(ids).size).toBe(ids.length);
+	});
+
 	it('settings 字段 key 跨分组唯一', () => {
 		const keys = (config.settings ?? []).flatMap((s) => s.fields.map((f) => f.key));
 		expect(new Set(keys).size).toBe(keys.length);

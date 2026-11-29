@@ -82,6 +82,62 @@ function hostCloned() {
 	return existsSync(path.join(HOST, 'package.json'));
 }
 
+/**
+ * paraglide 生成物的就绪标记。
+ *
+ * 早期版本生成 `src/lib/paraglide/messages/` 目录，paraglide-js 3 改成摊平文件
+ * （`messages.js` / `runtime.js`）。判据若仍盯着目录，会恒为 false——表现为
+ * `--check` 永远报「未装配」、每次 ensure 都重编一次，且 CI 里多花一份时间。
+ * 用文件而不是目录，与当前生成器一致。
+ */
+const PARAGLIDE_MARKER = path.join(HOST, 'src/lib/paraglide/messages.js');
+
+function hostReady() {
+	return (
+		hostCloned() &&
+		existsSync(path.join(HOST, 'node_modules')) &&
+		existsSync(path.join(HOST, '.svelte-kit/types')) &&
+		existsSync(PARAGLIDE_MARKER)
+	);
+}
+
+/**
+ * 报告本地宿主与上游的偏移。
+ *
+ * `.sveltecms/` 一旦存在，ensure 就不再 clone——这是刻意的（每次重装要几分钟），
+ * 但代价是本地框架会静默落后于 CI：CI 每次都是全新 clone，本地可能停在几周前的
+ * 提交。真实踩过：框架把主题模板的 id 改成必填后，本地 check 全绿、CI 直接 4 个
+ * 类型错误，而报错信息指向「模板写错了」，很容易被误判成代码问题。
+ *
+ * 这里只告警不阻断：偏移本身不是错误（可能正是要测旧版本），但必须可见。
+ * 用 --update 同步，或删掉 .sveltecms/ 让 CI 与本地的起点重新一致。
+ */
+function reportHostDrift() {
+	if (!hostCloned()) return;
+	const run = (cmdArgs) => {
+		try {
+			return execFileSync('git', cmdArgs, {
+				cwd: HOST,
+				stdio: ['ignore', 'pipe', 'ignore'],
+				encoding: 'utf8'
+			}).trim();
+		} catch {
+			return '';
+		}
+	};
+	const head = run(['rev-parse', '--short', 'HEAD']);
+	const branch = run(['rev-parse', '--abbrev-ref', 'HEAD']);
+	const remote = run(['rev-parse', '--short', `origin/${branch}`]);
+	if (!head || !remote) return;
+	if (head === remote) return;
+	const behind = run(['rev-list', '--count', `HEAD..origin/${branch}`]);
+	console.warn(
+		`[host] 本地框架落后上游 ${behind || '若干'} 个提交（${head} → ${remote}）。` +
+			`\n[host] CI 用全新 clone 装配，本地与它不一致时会出现「本地绿、CI 红」。` +
+			`\n[host] 同步：pnpm host:update`
+	);
+}
+
 function rmrf(dir) {
 	// 不存在 = 无需移除，不算失败（clone 半途失败后 git 常已自行清理，若在此抛出
 	// 会让重试的 catch 再抛出去，退化成裸 Node 栈）
@@ -216,7 +272,7 @@ function ensure() {
 		});
 	}
 	// paraglide 文案层是生成物（宿主 .gitignore 排除）——fresh clone 显式补
-	if (!existsSync(path.join(HOST, 'src/lib/paraglide/messages'))) {
+	if (!existsSync(PARAGLIDE_MARKER)) {
 		sh(
 			'pnpm',
 			[
@@ -235,17 +291,13 @@ function ensure() {
 }
 
 if (CHECK) {
-	const ok =
-		hostCloned() &&
-		existsSync(path.join(HOST, 'node_modules')) &&
-		existsSync(path.join(HOST, '.svelte-kit/types')) &&
-		existsSync(path.join(HOST, 'src/lib/paraglide/messages'));
-	if (!ok) {
+	if (!hostReady()) {
 		console.error(
 			'[host] .sveltecms 未装配——先运行 pnpm dev / pnpm test（会自动装配），或手动 pnpm ensure'
 		);
 		process.exit(1);
 	}
+	reportHostDrift();
 	process.exit(0);
 }
 

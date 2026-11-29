@@ -18,8 +18,11 @@ import customizer from './theme.customizer';
  * 与 loader（返回值在协变位）推断 Data，两处冲突即退回泛型默认值 any，于是
  * loader 与组件之间的约束整体消失且**不报任何错**。另一半前提是检查器必须是
  * svelte-check（pnpm check）——裸 tsc 看不见 .svelte 的 props，同样静默失效。
+ *
+ * 每条都必须有主题内唯一的 `id`：集合的 `pages.frontend` 用它绑定模板。
  */
 const home: ThemeTemplateDeclaration<HomeData> = {
+	id: 'home',
 	type: 'home',
 	label: '首页',
 	component: HomeTemplate,
@@ -32,6 +35,7 @@ const home: ThemeTemplateDeclaration<HomeData> = {
  * 不写 match 就用默认的 /<集合>/<slug> 约定。
  */
 const list: ThemeTemplateDeclaration<ListData> = {
+	id: 'list',
 	type: 'list',
 	label: '列表页',
 	component: ListTemplate,
@@ -39,6 +43,7 @@ const list: ThemeTemplateDeclaration<ListData> = {
 };
 
 const detail: ThemeTemplateDeclaration<DetailData> = {
+	id: 'detail',
 	type: 'detail',
 	label: '详情页',
 	component: DetailTemplate,
@@ -47,6 +52,7 @@ const detail: ThemeTemplateDeclaration<DetailData> = {
 
 /** 404 无 loader：全部候选拒单后由路由器兜底渲染，并输出真实 404 状态码 */
 const notFound: ThemeTemplateDeclaration = {
+	id: 'not-found',
 	type: '404',
 	label: '404 页面',
 	component: NotFoundTemplate

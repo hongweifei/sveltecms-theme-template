@@ -26,6 +26,10 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Contract self-check + unit tests (auto-ensures host)
         run: pnpm test
+      # 装配判据自检：--check 依赖生成物标记（paraglide 产物等）。标记判据一旦
+      # 与当前生成器脱节，这里立刻红，而不是等到某次 ensure 莫名其妙重编一遍。
+      - name: 宿主装配判据自检
+        run: node scripts/ensure-host.mjs --check
       - name: svelte-check
         run: pnpm check
       - name: 发布物根布局自检（zip 内 theme.config.ts 不得嵌套一层）
