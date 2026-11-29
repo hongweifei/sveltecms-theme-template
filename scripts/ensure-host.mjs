@@ -21,6 +21,7 @@ import { existsSync, mkdirSync, cpSync, lstatSync, readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readThemeIdentity, THEME_NAME_RE } from './lib/manifest-meta.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HOST = path.join(ROOT, '.sveltecms');
