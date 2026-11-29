@@ -57,10 +57,7 @@ describe('主题契约自检', () => {
 		for (const [lang, load] of Object.entries(locales)) {
 			const mod = await load();
 			expect(mod.default, `${lang} 必须 default 导出`).toBeTypeOf('object');
-			keysets.set(
-				lang,
-				Object.keys(mod.default).sort()
-			);
+			keysets.set(lang, Object.keys(mod.default).sort());
 		}
 		const [first, ...rest] = [...keysets.values()];
 		for (const keys of rest) expect(keys).toEqual(first);

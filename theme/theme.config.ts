@@ -102,7 +102,9 @@ export default {
 		{
 			key: 'footer',
 			label: '页脚',
-			fields: [{ key: 'footerText', type: 'text', label: '页脚文字', default: 'Powered by SvelteCMS' }]
+			fields: [
+				{ key: 'footerText', type: 'text', label: '页脚文字', default: 'Powered by SvelteCMS' }
+			]
 		}
 	],
 

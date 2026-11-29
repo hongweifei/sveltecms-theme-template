@@ -1,0 +1,9 @@
+# 装配产物与依赖：由 ensure-host 生成，不参与格式化
+.sveltecms/
+node_modules/
+dist/
+
+# 锁文件：pnpm 维护，格式化会破坏其结构校验
+pnpm-lock.yaml
+
+*.log

@@ -29,8 +29,9 @@ const REPO = process.env.SVELTECMS_REPO || 'https://gitee.com/hongweifei/sveltec
 const REF = process.env.SVELTECMS_REF || 'master';
 /** 失败提示里给出可直接粘贴的命令——版本取本仓 packageManager，不另写死一个版本 */
 const PNPM_VERSION =
-	/pnpm@([\d.]+)/.exec(JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).packageManager ?? '')?.[1] ??
-	'latest';
+	/pnpm@([\d.]+)/.exec(
+		JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).packageManager ?? ''
+	)?.[1] ?? 'latest';
 
 /**
  * 主题名 = theme.config.ts 的 config.name。
@@ -44,10 +45,15 @@ const PNPM_VERSION =
  */
 function themeName() {
 	const src = readFileSync(path.join(THEME_SRC, 'theme.config.ts'), 'utf8');
-	const m = /export\s+default\s*\{[\s\S]{0,800}?\bname\s*:\s*(['"])([^'"]+)\1/.exec(src);
-	const raw = m?.[2]?.trim();
-	if (!raw || !/^[a-zA-Z0-9_-]+$/.test(raw)) {
-		console.error('[host] theme/theme.config.ts 未找到合法 config.name（仅限字母数字 _ -）');
+	let raw;
+	try {
+		raw = readThemeIdentity(src).name;
+	} catch (error) {
+		console.error(`[host] ${error.message}`);
+		process.exit(1);
+	}
+	if (!THEME_NAME_RE.test(raw)) {
+		console.error(`[host] theme.config.ts 的 config.name 不合法：${raw}（仅限 kebab-case）`);
 		process.exit(1);
 	}
 	return raw;

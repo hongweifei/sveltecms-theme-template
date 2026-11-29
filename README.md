@@ -42,6 +42,7 @@ scripts/
   ensure-host.mjs  宿主自动装配（clone + install + 生成层补齐 + 同步主题）
   sync-watch.mjs   theme/ 热同步（pnpm dev 的 watch 侧）
   package.mjs      打发布 zip + SHA-256
+  lib/manifest-meta.mjs  从源码文本读 config.name / version（装配与打包共用）
 .sveltecms/        框架 checkout（自动创建，gitignore，勿手改）
 ```
 
@@ -49,11 +50,33 @@ scripts/
 
 ```bash
 pnpm dev          # 起完整站点(5180) + 主题热同步
-pnpm test         # vitest（契约自检）
+pnpm test         # vitest（契约自检 + 脚本纯函数）
 pnpm check        # svelte-check 类型门禁——唯一裁判
+pnpm format       # prettier 统一格式
 pnpm host:update  # 同步最新框架并重建宿主依赖与生成物
 pnpm package      # dist/<name>-<version>.zip + SHA-256
 ```
+
+### `theme.config.ts` 的导出形态
+
+装配与打包脚本从**源码文本**读 `name` / `version`（脚本不能 import TS 配置），
+以下两种写法都受支持：
+
+```ts
+// A. 直接默认导出对象（推荐，最直观）
+export default {
+	name: 'my-theme',
+	version: '0.1.0'
+	/* … */
+} satisfies ThemeConfig;
+
+// B. 先声明常量再导出（需要中间变量做类型标注时）
+const theme: ThemeConfig = { name: 'my-theme', version: '0.1.0' /* … */ };
+export default theme;
+```
+
+两种都能通过 `svelte-check`，脚本也都能读出身份。注意 `name` 必须是 kebab-case，
+且与你想发布的主题名一致——宿主按它决定落地目录名。
 
 宿主版本控制：默认 clone `master`；`SVELTECMS_REF=<分支/标签>` 锁版本；
 `pnpm host:update` 同步上游最新框架，重装依赖并按新源码重建迁移与生成物；
@@ -64,12 +87,12 @@ clone/update 的 commit，行为可复现。
 
 打开本仓的 VS Code / Cursor 应**没有任何红线**——类型链路是刻意设计的：
 
-| 机制 | 文件 | 作用 |
-| --- | --- | --- |
-| 宿主类型层 | `tsconfig.json`（extends 宿主 `$app/tsconfig`，显式引入 `$app/types` 与宿主 `app.d.ts`） | `ThemeConfig` / `TemplateLoaderContext` / `TemplateCMSAPI` 全类型可跳读 |
-| Svelte 语言服务 | `svelte.config.js`（runes: true + vitePreprocess） | `.svelte` 里 `$state/$derived/$props` 正确解析，按 Svelte 5 写 |
-| loader↔组件绑定 | `theme.config.ts` 里逐条 `ThemeTemplateDeclaration<XxxData>` | 组件声明了 loader 不提供的必填 prop 时**编译即错** |
-| TS 版本对齐 | 本仓 `typescript`（`pnpm check` 同版本） | 提示与门禁同源 |
+| 机制            | 文件                                                                                     | 作用                                                                    |
+| --------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 宿主类型层      | `tsconfig.json`（extends 宿主 `$app/tsconfig`，显式引入 `$app/types` 与宿主 `app.d.ts`） | `ThemeConfig` / `TemplateLoaderContext` / `TemplateCMSAPI` 全类型可跳读 |
+| Svelte 语言服务 | `svelte.config.js`（runes: true + vitePreprocess）                                       | `.svelte` 里 `$state/$derived/$props` 正确解析，按 Svelte 5 写          |
+| loader↔组件绑定 | `theme.config.ts` 里逐条 `ThemeTemplateDeclaration<XxxData>`                             | 组件声明了 loader 不提供的必填 prop 时**编译即错**                      |
+| TS 版本对齐     | 本仓 `typescript`（`pnpm check` 同版本）                                                 | 提示与门禁同源                                                          |
 
 导入统一走 `#lib/...`（SvelteKit 3 已移除 `$lib`），TS 模块带 `.ts` 后缀、
 组件带 `.svelte`。
@@ -81,19 +104,19 @@ clone/update 的 commit，行为可复现。
 
 ## 主题能力清单（theme.config.ts 的字段）
 
-| 字段 | 一行说明 | 模板示例 |
-| --- | --- | --- |
-| `layouts` / `defaultLayout` | 布局表；模板可用 `layout` 指定，缺省回落 defaultLayout | ✅ 两个 |
-| `templates[]` | `type` 决定 URL 语义（home/list/detail/search/page/404 内置，可自定义 + `match`）；`loader` 供数据 | ✅ 四个 |
-| `templates[].match` | `{ pattern, priority }` 控制路由候选顺序；loader 抛 NotFoundError 即「拒单」试下一个 | 注释示例 |
-| `blocks` | 动态区区块渲染件，键须与 CTB 组件名一致 | ✅ |
-| `settings` | 站长设置（9 种字段类型 + `cssVar` 直连 CSS 变量 + `source` 由平台现算下拉项） | ✅ |
-| `customizer` | 把设置分面板做实时预览 | ✅ |
-| `locales` | 前台文案，注入为 `themeLabels` | ✅ |
-| `menus` | 主题可贡献菜单项（站长自持导航数据，通常不需要） | 未示例 |
-| `assets` | 当前仅声明性字段——样式/脚本由布局自己 import（默认主题即此实践） | 未示例 |
-| `requires` | `collections` 校验集合存在；`plugins` 要求插件已启用 | ✅ |
-| 生命周期 | `onActivate` / `onDeactivate` / `onSettingsChange` 已接线 | 未示例 |
+| 字段                        | 一行说明                                                                                           | 模板示例 |
+| --------------------------- | -------------------------------------------------------------------------------------------------- | -------- |
+| `layouts` / `defaultLayout` | 布局表；模板可用 `layout` 指定，缺省回落 defaultLayout                                             | ✅ 两个  |
+| `templates[]`               | `type` 决定 URL 语义（home/list/detail/search/page/404 内置，可自定义 + `match`）；`loader` 供数据 | ✅ 四个  |
+| `templates[].match`         | `{ pattern, priority }` 控制路由候选顺序；loader 抛 NotFoundError 即「拒单」试下一个               | 注释示例 |
+| `blocks`                    | 动态区区块渲染件，键须与 CTB 组件名一致                                                            | ✅       |
+| `settings`                  | 站长设置（9 种字段类型 + `cssVar` 直连 CSS 变量 + `source` 由平台现算下拉项）                      | ✅       |
+| `customizer`                | 把设置分面板做实时预览                                                                             | ✅       |
+| `locales`                   | 前台文案，注入为 `themeLabels`                                                                     | ✅       |
+| `menus`                     | 主题可贡献菜单项（站长自持导航数据，通常不需要）                                                   | 未示例   |
+| `assets`                    | 当前仅声明性字段——样式/脚本由布局自己 import（默认主题即此实践）                                   | 未示例   |
+| `requires`                  | `collections` 校验集合存在；`plugins` 要求插件已启用                                               | ✅       |
+| 生命周期                    | `onActivate` / `onDeactivate` / `onSettingsChange` 已接线                                          | 未示例   |
 
 模板可用的运行时 API：`ctx.cms.content`（query / findById / findBySlug /
 findRelated）、`ctx.cms.collections`、`ctx.cms.menus`、`ctx.cms.media`、

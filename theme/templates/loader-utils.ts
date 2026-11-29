@@ -15,9 +15,11 @@ export function getPageParams(ctx: TemplateLoaderContext, defaultPerPage = 10) {
  * 历史脏值也可能仍存着它，故运行时再校验一次 kind。
  */
 export function pickFlatCollection(ctx: TemplateLoaderContext): string {
-	const configured = typeof ctx.settings.homeCollection === 'string' ? ctx.settings.homeCollection : '';
+	const configured =
+		typeof ctx.settings.homeCollection === 'string' ? ctx.settings.homeCollection : '';
 	const configuredConfig = configured ? ctx.cms.collections.get(configured) : undefined;
-	if (configuredConfig && (configuredConfig.kind ?? 'collection') === 'collection') return configured;
+	if (configuredConfig && (configuredConfig.kind ?? 'collection') === 'collection')
+		return configured;
 	return (
 		ctx.cms.collections
 			.list()

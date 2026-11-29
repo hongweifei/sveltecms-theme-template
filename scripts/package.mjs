@@ -13,18 +13,18 @@ import { readFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AdmZip from 'adm-zip';
+import { readThemeIdentity } from './lib/manifest-meta.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'theme');
 
 const config = readFileSync(path.join(SRC, 'theme.config.ts'), 'utf8');
-// 与 ensure-host.mjs 同口径：先锚定 export default，避免被前面的 props 类型截胡
-const body = /export\s+default\s*\{/.exec(config)?.[0];
-const after = body ? config.slice(config.indexOf(body)) : config;
-const name = /\bname\s*:\s*(['"])([^'"]+)\1/.exec(after)?.[2];
-const version = /\bversion\s*:\s*(['"])([^'"]+)\1/.exec(after)?.[2];
-if (!name || !version) {
-	console.error('[package] theme.config.ts 未找到 name/version 字段');
+let name;
+let version;
+try {
+	({ name, version } = readThemeIdentity(config));
+} catch (error) {
+	console.error(`[package] ${error.message}`);
 	process.exit(1);
 }
 

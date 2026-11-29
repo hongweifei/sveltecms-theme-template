@@ -58,7 +58,7 @@
 
 	<footer class="site-foot">
 		{#if footerText}<span>{footerText}</span>{/if}
-		<span class="muted">{user ? '' : themeLabels['theme.poweredBy'] ?? ''}</span>
+		<span class="muted">{user ? '' : (themeLabels['theme.poweredBy'] ?? '')}</span>
 	</footer>
 
 	<ThemePluginSlot name="frontend:footer" />

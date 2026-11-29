@@ -13,9 +13,18 @@
  *   node scripts/prepare-npm-pkg.mjs
  *   npm publish ./dist/npm --access public
  */
-import { readFileSync, writeFileSync, mkdirSync, cpSync, readdirSync, statSync, rmSync } from 'node:fs';
+import {
+	readFileSync,
+	writeFileSync,
+	mkdirSync,
+	cpSync,
+	readdirSync,
+	statSync,
+	rmSync
+} from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readThemeIdentity } from './lib/manifest-meta.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'theme');
@@ -23,17 +32,7 @@ const OUT = path.join(ROOT, 'dist', 'npm');
 
 const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 const configSource = readFileSync(path.join(SRC, 'theme.config.ts'), 'utf8');
-/**
- * 锚定 `export default {` 后再取字段——文件里 props 类型/常量声明都可能带 name:，
- * 取「首个 name:」会截胡。口径与宿主 zip-install.ts 的 extractThemeConfigName 一致：
- * 两处对身份的理解必须同源，否则安装期归一的目录名和发布物里的 name 会分叉。
- */
-function configField(key) {
-	const marker = /export\s+default\s*\{/.exec(configSource);
-	const scope = marker ? configSource.slice(marker.index) : configSource;
-	const m = new RegExp(`\\b${key}\\s*:\\s*(['"])([^'"]+)\\1`).exec(scope);
-	return m?.[2]?.trim();
-}
+const identity = readThemeIdentity(configSource);
 
 const name = pkg.name;
 if (name === 'sveltecms-theme-template') {
@@ -44,12 +43,12 @@ if (!name.startsWith('sveltecms-theme-')) {
 	console.error(`[npm-pkg] 包名 ${name} 不符合 sveltecms-theme-<name> 约定`);
 	process.exit(1);
 }
-const themeName = configField('name');
+const themeName = identity.name;
 if (!themeName) {
 	console.error('[npm-pkg] theme/theme.config.ts 未找到 config.name');
 	process.exit(1);
 }
-const version = configField('version') ?? pkg.version;
+const version = identity.version ?? pkg.version;
 
 const isPublishable = (rel) => !/\.test\.ts$/.test(rel.replaceAll('\\', '/'));
 
@@ -70,7 +69,7 @@ writeFileSync(
 		{
 			name,
 			version,
-			description: configField('description') ?? pkg.description,
+			description: pkg.description,
 			type: 'module',
 			main: './theme.config.ts',
 			exports: { '.': './theme.config.ts' },

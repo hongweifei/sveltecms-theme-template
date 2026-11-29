@@ -15,16 +15,20 @@
 		"dev": "node scripts/ensure-host.mjs && concurrently -k -n host,watch -c cyan,green \"pnpm --dir .sveltecms exec vite dev --port 5180 --strictPort\" \"node scripts/sync-watch.mjs\"",
 		"test": "node scripts/ensure-host.mjs && vitest run",
 		"check": "node scripts/ensure-host.mjs && svelte-check --tsconfig ./tsconfig.json",
+		"format": "prettier --write \"**/*.{ts,js,mjs,svelte,json,md,yml,yaml}\"",
+		"format:check": "prettier --check \"**/*.{ts,js,mjs,svelte,json,md,yml,yaml}\"",
 		"package": "node scripts/package.mjs",
 		"npm-pkg": "node scripts/prepare-npm-pkg.mjs"
 	},
 	"devDependencies": {
-		"@sveltejs/vite-plugin-svelte": "^7.1.2",
-		"adm-zip": "^0.6.0",
+		"@sveltejs/vite-plugin-svelte": "^7.3.1",
+		"adm-zip": "^0.6.1",
 		"concurrently": "^9.1.0",
-		"svelte": "^5.56.8",
-		"svelte-check": "^4.7.6",
+		"prettier": "^3.10.1",
+		"prettier-plugin-svelte": "^4.2.0",
+		"svelte": "^5.58.0",
+		"svelte-check": "^4.7.8",
 		"typescript": "^6.0.3",
-		"vitest": "^4.1.10"
+		"vitest": "^5.1.1"
 	}
 }
