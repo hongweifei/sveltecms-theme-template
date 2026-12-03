@@ -71,3 +71,25 @@ describe('主题契约自检', () => {
 		for (const keys of rest) expect(keys).toEqual(first);
 	});
 });
+
+/**
+ * 标记 `i18n` 的设置项默认值必须覆盖主题支持的每种语言。
+ *
+ * 宿主按请求 locale 从值里选一份；缺某一种语言时该语言站点拿到空串，界面上
+ * 表现为该处文字消失。新增语言或新增文案项时这里会立刻失败。
+ */
+it('标记 i18n 的设置项默认值覆盖主题支持的每种语言', () => {
+	const themeLocales = Object.keys(config.locales ?? {});
+	const i18nFields = (config.settings ?? []).flatMap((s) => s.fields).filter((f) => f.i18n);
+	expect(i18nFields.length, '模板应至少示范一个 i18n 设置项').toBeGreaterThan(0);
+	for (const field of i18nFields) {
+		const value = field.default as Record<string, unknown> | undefined;
+		expect(typeof value, `${field.key} 标记了 i18n，默认值应写成按语言的对象`).toBe('object');
+		for (const locale of themeLocales) {
+			expect(
+				Object.prototype.hasOwnProperty.call(value ?? {}, locale),
+				`${field.key} 缺少 ${locale} 的默认值`
+			).toBe(true);
+		}
+	}
+});

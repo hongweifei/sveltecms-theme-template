@@ -1,4 +1,8 @@
-import type { ThemeConfig, ThemeTemplateDeclaration } from '#lib/cms/types/theme.ts';
+import type {
+	ThemeConfig,
+	ThemeSettingSection,
+	ThemeTemplateDeclaration
+} from '#lib/cms/types/theme.ts';
 import DefaultLayout from './layouts/default.svelte';
 import BlankLayout from './layouts/blank.svelte';
 import HomeTemplate from './templates/home.svelte';
@@ -58,6 +62,59 @@ const notFound: ThemeTemplateDeclaration = {
 	component: NotFoundTemplate
 };
 
+/**
+ * 站长设置：分组 → 字段。
+ *
+ * 显式标注 `ThemeSettingSection[]`：`i18n: true` 在 `satisfies` 的字面量推断
+ * 下会收窄成字面量 `true`，与未标记 i18n 的字段并成互斥联合，赋值时报错。
+ * 标注后两类字段才能共处一个数组。
+ */
+const settings: ThemeSettingSection[] = [
+	{
+		key: 'style',
+		label: '样式',
+		fields: [
+			{
+				key: 'primaryColor',
+				type: 'color',
+				label: '主色调',
+				default: '#4f6ef7',
+				cssVar: '--color-accent'
+			},
+			{ key: 'contentWidth', type: 'number', label: '正文宽度(px)', default: 46 }
+		]
+	},
+	{
+		key: 'home',
+		label: '首页',
+		fields: [
+			{ key: 'homeCollection', type: 'select', label: '首页集合', source: 'collections' },
+			{ key: 'postsPerPage', type: 'number', label: '每页数量', default: 10 },
+			{ key: 'showDate', type: 'boolean', label: '显示日期', default: true }
+		]
+	},
+	{
+		key: 'footer',
+		label: '页脚',
+		fields: [
+			/**
+			 * 文案类设置项标记 `i18n: true`，并按语言给默认值。
+			 *
+			 * 标记后值按语言存取（对象形态），宿主按请求 locale 选出对应一份再
+			 * 传给布局与模板——模板侧读到的仍是字符串，不需要感知语言。
+			 * 不标记时只有一份值，多语言站点在任何语言下都显示同一段文字。
+			 */
+			{
+				key: 'footerText',
+				type: 'text',
+				label: '页脚文字',
+				i18n: true,
+				default: { 'zh-CN': 'Powered by SvelteCMS', en: 'Powered by SvelteCMS' }
+			}
+		]
+	}
+];
+
 export default {
 	name: 'my-theme',
 	label: 'My Theme',
@@ -81,38 +138,7 @@ export default {
 	 * 站长设置：分组 → 字段。cssVar 让字段直接映射成 CSS 变量（宿主注入 :root），
 	 * source 让下拉项由平台现算（collections / plugins / menus）。
 	 */
-	settings: [
-		{
-			key: 'style',
-			label: '样式',
-			fields: [
-				{
-					key: 'primaryColor',
-					type: 'color',
-					label: '主色调',
-					default: '#4f6ef7',
-					cssVar: '--color-accent'
-				},
-				{ key: 'contentWidth', type: 'number', label: '正文宽度(px)', default: 46 }
-			]
-		},
-		{
-			key: 'home',
-			label: '首页',
-			fields: [
-				{ key: 'homeCollection', type: 'select', label: '首页集合', source: 'collections' },
-				{ key: 'postsPerPage', type: 'number', label: '每页数量', default: 10 },
-				{ key: 'showDate', type: 'boolean', label: '显示日期', default: true }
-			]
-		},
-		{
-			key: 'footer',
-			label: '页脚',
-			fields: [
-				{ key: 'footerText', type: 'text', label: '页脚文字', default: 'Powered by SvelteCMS' }
-			]
-		}
-	],
+	settings,
 
 	customizer,
 
