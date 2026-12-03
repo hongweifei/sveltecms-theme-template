@@ -50,6 +50,37 @@ export default {
 		expect(readThemeIdentity(source).name).toBe('real-theme');
 	});
 
+
+	/**
+	 * 配置体长短不固定：抽常量、加注释、多语言默认值都会让它变长。早期实现按
+	 * 「export default 之后 1600 字符」开窗，一次正常的重构就能让 name 落到窗外，
+	 * 报错指向一个无关的位置。这里锁定「不看长度」。
+	 */
+	it('配置体很长时依然能读到身份', () => {
+		const filler = '\t// 一段说明\n'.repeat(400);
+		const source = `export default {\n${filler}\tname: 'long-theme',\n\tversion: '3.4.5'\n};`;
+		expect(readThemeIdentity(source)).toEqual({ name: 'long-theme', version: '3.4.5' });
+	});
+
+	it('不把注释里的示例配置当成真实字段', () => {
+		const source = `export default {
+	// name: 'fake', version: '9.9.9'
+	/* name: 'also-fake', version: '8.8.8' */
+	name: 'real-one',
+	version: '1.0.0'
+};`;
+		expect(readThemeIdentity(source)).toEqual({ name: 'real-one', version: '1.0.0' });
+	});
+
+	it('字符串里的花括号与双斜杠不影响配对', () => {
+		const source = `export default {
+	name: 'brace-theme',
+	version: '2.0.0',
+	site: 'https://example.dev',
+	template: 'a { b } c'
+};`;
+		expect(readThemeIdentity(source)).toEqual({ name: 'brace-theme', version: '2.0.0' });
+	});
 	it('缺字段时抛出可读错误', () => {
 		expect(() => readThemeIdentity('export default { label: "x" };')).toThrow(/name\/version/);
 	});
@@ -63,3 +94,4 @@ describe('THEME_NAME_RE', () => {
 		expect(THEME_NAME_RE.test('my_theme')).toBe(false);
 	});
 });
+
