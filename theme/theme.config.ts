@@ -145,6 +145,11 @@ export default {
 	/**
 	 * 前台文案（themeLabels 注入布局与模板）。
 	 * 必须 `export default` 一个扁平 map——类型已收紧为 Promise<{ default: ... }>。
+	 *
+	 * 键是主题自己支持的语言，可以写成 `zh-CN` 这种带区域的标签，也可以只写
+	 * 语言（`zh`）。宿主按「完全一致 → 语言前缀 → 第一份」三级匹配请求语言，
+	 * 因此 `zh-CN` 能服务 `zh` 站点、`en` 能服务 `en-US` 站点，两种写法都可用。
+	 * 主题没提供某种语言时回退第一份，界面不会空白。
 	 */
 	locales: {
 		'zh-CN': () => import('./locales/zh-CN'),

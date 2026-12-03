@@ -139,6 +139,9 @@ findRelated）、`ctx.cms.collections`、`ctx.cms.menus`、`ctx.cms.media`、
 - **模板声明要显式标注 `Data`**：省略即退回 `any`，loader↔组件约束静默消失。
   同理，检查必须是 `svelte-check`——裸 `tsc` 看不见 `.svelte` 的 props，一样不报错。
 - **`locales` 必须 `export default` 扁平 map**：类型已收紧为 `Promise<{ default: ... }>`。
+- **`locales` 的键写主题支持的语言即可，不必与站点语言逐字一致**：宿主按「完全
+  一致 → 语言前缀 → 第一份」三级匹配，`zh-CN` 能服务 `zh` 站点、`en` 能服务
+  `en-US` 站点。没提供的语言回退第一份，因此至少要有一份完整语言包。
 - **文案类设置项要标记 `i18n: true` 并按语言给默认值**：不标记时一份值通吃所有
   语言，多语言站点在该语言下显示同一段文字。标记后的值是 `{ 'zh-CN': ..., en: ... }`
   对象，宿主按请求 locale 选一份再传给布局，模板侧读到的仍是字符串。缺某种语言的

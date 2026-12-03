@@ -93,3 +93,22 @@ it('标记 i18n 的设置项默认值覆盖主题支持的每种语言', () => {
 		}
 	}
 });
+
+/**
+ * `locales` 的键要能被宿主的三级匹配命中。
+ *
+ * 宿主拿到的请求语言是 BCP 47 标签（`zh` → `zh-CN`、`en` → `en-US`），主题
+ * 声明的键可以是 `zh-CN` 也可以只是 `zh`——两级按语言前缀互认。但如果键写成
+ * 既非语言码又非标签（如 `chinese`、`zh_CN`），任何请求都匹配不上，只能落到
+ * 「第一份」，表现为非基准语言站点显示基准语言文案。
+ */
+it('locales 的键是语言码或 BCP 47 标签，宿主能按前缀匹配', () => {
+	const keys = Object.keys(config.locales ?? {});
+	expect(keys.length).toBeGreaterThan(0);
+	for (const key of keys) {
+		// 语言码 2-3 位小写，可带区域（-CN）或脚本（-Hans）
+		expect(key, `语言键 ${key} 应为语言码或 BCP 47 标签`).toMatch(
+			/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/
+		);
+	}
+});
